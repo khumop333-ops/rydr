@@ -1,4 +1,4 @@
-# VukaRide
+# RYDR
 
 A mobile-first South African ride fare and arrival-time comparison PWA. It compares transparent **estimates** for Uber, Bolt, inDrive and local services in ZAR, using live OSRM routing with an offline Haversine fallback. No scraping and no paid map key.
 
@@ -15,7 +15,7 @@ Open `http://localhost:3000`. The app includes Pretoria, Johannesburg and Cape T
 ## Supabase setup
 
 1. Create or select a Supabase project.
-2. Run `supabase/migrations/202611290001_vukaride_schema.sql` with the Supabase CLI (`supabase db push`) or SQL editor.
+2. Run `supabase/migrations/202611290001_rydr_schema.sql` with the Supabase CLI (`supabase db push`) or SQL editor.
 3. Copy Project URL and publishable/anon key into `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 4. In Authentication → URL Configuration, set your production Site URL and add `http://localhost:3000/**` for local redirects.
 5. Email authentication can use password or magic link. Every user-owned table has RLS; public quote snapshots expose estimates only.
