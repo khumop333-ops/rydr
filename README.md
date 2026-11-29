@@ -1,1 +1,58 @@
-# rydr
+# RYDR
+
+A mobile-first South African ride fare and arrival-time comparison PWA. It compares transparent **estimates** for Uber, Bolt, inDrive and local services in ZAR, using live OSRM routing with an offline Haversine fallback. No scraping and no paid map key.
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env.local   # optional: demo mode needs no keys
+npm run dev
+```
+
+Open `http://localhost:3000`. The app includes Pretoria, Johannesburg and Cape Town test routes and works before any infrastructure is configured.
+
+## Supabase setup
+
+1. Create or select a Supabase project.
+2. Run `supabase/migrations/202611290001_rydr_schema.sql` with the Supabase CLI (`supabase db push`) or SQL editor.
+3. Copy Project URL and publishable/anon key into `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+4. In Authentication → URL Configuration, set your production Site URL and add `http://localhost:3000/**` for local redirects.
+5. Email authentication can use password or magic link. Every user-owned table has RLS; public quote snapshots expose estimates only.
+
+Without Supabase, quote comparison remains fully functional; persistence endpoints return a clear demo-mode response.
+
+## Email
+
+Configure any SMTP provider (including Gmail app passwords or Resend SMTP) with `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM`. Test with:
+
+```bash
+curl -X POST http://localhost:3000/api/email/test -H 'content-type: application/json' -d '{"email":"you@example.com"}'
+```
+
+Never commit `.env.local`. The connected Gmail account is not accessed by deployed code; SMTP credentials must be added as environment variables.
+
+## Deploy GitHub → Vercel
+
+1. Push this repository to GitHub.
+2. In Vercel, import `khumop333-ops/rydr`, framework preset **Next.js**.
+3. Add the Supabase and SMTP variables under Project Settings → Environment Variables.
+4. Deploy. Set `NEXT_PUBLIC_APP_URL` to the resulting HTTPS URL and add that URL to Supabase Auth redirects.
+
+## APIs
+
+- `POST /api/quotes` — validated route + provider comparison
+- `GET|POST /api/trips` — trip history and selection logging
+- `GET|POST /api/places`, `DELETE /api/places/[id]` — saved places
+- `GET|POST /api/alerts` — fare alerts and confirmation email
+- `POST /api/email/test`, `POST /api/trips/[id]/receipt` — transactional email
+
+## Architecture
+
+`src/lib/quotes/` contains the provider adapter contract, deterministic local fare models, route calculation and fallback. `quote_snapshots` and `community_quotes` provide the extension point for observed/live overrides without brittle provider scraping. Prices shown are estimates; provider apps always confirm final fares.
+
+## Live observation desk
+
+RYDR can blend recent, genuine market observations into model estimates. Sign in and open `/ops` to enter a fare and pickup ETA seen in a provider's normal booking flow. Observations expire automatically, are geographically matched within 2 km, and appear as **OBSERVED** with a confidence score. Supabase Realtime is enabled for the observation table.
+
+Data precedence is: official partner feed → recent observed quote → RYDR route estimate. The interface never labels observed or estimated data as official live provider data.
