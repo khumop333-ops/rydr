@@ -56,3 +56,7 @@ Never commit `.env.local`. The connected Gmail account is not accessed by deploy
 RYDR can blend recent, genuine market observations into model estimates. Sign in and open `/ops` to enter a fare and pickup ETA seen in a provider's normal booking flow. Observations expire automatically, are geographically matched within 2 km, and appear as **OBSERVED** with a confidence score. Supabase Realtime is enabled for the observation table.
 
 Data precedence is: official partner feed → recent observed quote → RYDR route estimate. The interface never labels observed or estimated data as official live provider data.
+
+## Native provider handoff
+
+On Android, RYDR uses package-targeted intent links for Uber, Bolt and inDrive. On iOS it uses each provider's registered custom URL scheme and falls back to that provider's App Store listing only when the app is not installed. Pickup and destination coordinates are passed where the provider supports prefilled rides. Desktop users are asked to continue on a phone rather than being silently redirected to a booking website.
