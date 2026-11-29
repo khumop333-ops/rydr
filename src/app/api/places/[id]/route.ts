@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";import {currentUser} from "@/lib/supabase/server";
+export async function DELETE(_:Request,{params}:{params:Promise<{id:string}>}){const {id}=await params;const {supabase,user}=await currentUser();if(!supabase||!user)return NextResponse.json({deleted:false,demo:true});const {error}=await supabase.from("saved_places").delete().eq("id",id).eq("user_id",user.id);return error?NextResponse.json({error:error.message},{status:400}):NextResponse.json({deleted:true})}

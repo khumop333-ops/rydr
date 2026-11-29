@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";import {z} from "zod";import {sendEmail} from "@/lib/email";
+export async function POST(r:Request){try{const {email}=z.object({email:z.string().email()}).parse(await r.json());return NextResponse.json(await sendEmail(email,"VukaRide email test","<h2>Sharp! Email is connected.</h2><p>Your VukaRide trip summaries and fare alerts are ready.</p>"));}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Invalid request"},{status:400})}}
