@@ -50,3 +50,9 @@ Never commit `.env.local`. The connected Gmail account is not accessed by deploy
 ## Architecture
 
 `src/lib/quotes/` contains the provider adapter contract, deterministic local fare models, route calculation and fallback. `quote_snapshots` and `community_quotes` provide the extension point for observed/live overrides without brittle provider scraping. Prices shown are estimates; provider apps always confirm final fares.
+
+## Live observation desk
+
+RYDR can blend recent, genuine market observations into model estimates. Sign in and open `/ops` to enter a fare and pickup ETA seen in a provider's normal booking flow. Observations expire automatically, are geographically matched within 2 km, and appear as **OBSERVED** with a confidence score. Supabase Realtime is enabled for the observation table.
+
+Data precedence is: official partner feed → recent observed quote → RYDR route estimate. The interface never labels observed or estimated data as official live provider data.
