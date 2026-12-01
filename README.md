@@ -60,3 +60,7 @@ Data precedence is: official partner feed → recent observed quote → RYDR rou
 ## Native provider handoff
 
 On Android, RYDR uses package-targeted intent links for Uber, Bolt and inDrive. On iOS it uses each provider's registered custom URL scheme and falls back to that provider's App Store listing only when the app is not installed. Pickup and destination coordinates are passed where the provider supports prefilled rides. Desktop users are asked to continue on a phone rather than being silently redirected to a booking website.
+
+## Ride handoff lifecycle
+
+Selecting a ride opens a dedicated pre-launch summary. RYDR builds a typed payload containing the route, service, estimate, pickup ETA, distance and launch timestamp; records authenticated launches in `trip_handoffs`; then makes a best-effort provider-app launch with a timed web fallback. Because providers do not expose a public checkout callback, users confirm the fare they actually saw when returning. Quoted fare, actual fare and delta are retained under user-scoped RLS. Unsigned users retain their confirmation locally on the device.
